@@ -29,7 +29,7 @@ Test file short names: `library` = `apps/builder/test/library.test.js`, `game` =
 | PL-3 | If fewer unplayed questions remain than requested, the game serves what is left and shows a notice. | Manual |
 | PL-4 | Multiple Choice options shuffle once per question; True or False stays TRUE then FALSE; Single Choice has no options. The Answer Reveal uses the same order and letters. | Manual |
 | PL-5 | With a reading delay, the question and media show with options hidden; only `Space` works (skips the delay). The answer timer starts after the delay. | Manual |
-| PL-6 | At timer 0 the question auto-submits. `P` pauses only when a timer is set and the delay is over. The last 5 s show "Hurry!". | Manual |
+| PL-6 | At timer 0 the question auto-submits. `P` pauses only when a timer is set and the delay is over. "Hurry!" shows for the last `min(5, timer / 4)` seconds, so a 10 s timer shows it at 2 s. | Manual |
 | PL-7 | `H` or the button shows the hint. The hint counts once per question; hiding it again does not refund it. | Manual |
 | PL-8 | Keys on Question: `A`-`E` or `1`-`5` select, `Enter` submits. In showcasing or phone play the options aren't selectable and the button reads REVEAL ANSWER. | Manual |
 | PL-9 | `< BACK`, `Backspace` or `←` on the Answer Reveal returns to the question with the same option order, un-records the question from played history, undoes its streak change, and re-shows a hint already taken. | Manual |
@@ -141,7 +141,7 @@ Test file short names: `library` = `apps/builder/test/library.test.js`, `game` =
 | --- | --- | --- |
 | SC-1 | Any `/api/*` request from a non-loopback address returns 403. | Manual (`curl http://<lan-ip>:5173/api/health` from another device under `npm run party`) |
 | SC-2 | `GET /api/files/..%2Fpackage.json` returns 400. | Manual |
-| SC-3 | A body over 1 MB returns 413; non-JSON returns 400. | Manual |
+| SC-3 | A body over 1 MB gets the connection reset, not a 413: the handler destroys the request before the response goes out. The server keeps running. Non-JSON returns 400. | Manual |
 | SC-4 | Malformed socket messages are ignored. | `game`: "malformed messages are ignored" |
 
 ## Display and preferences
@@ -164,6 +164,14 @@ Run on the baseline once to see it, then after any plan step that touches the ar
 5. **Phone extras:** write a question from the phone in the lobby (PQ-2), then try a reworded copy (PQ-4). Send team and Everyone chat (CH-1). Reload the phone: it rejoins its team with chat history (RM-7, CH-4).
 6. **Security:** from the phone's browser open `http://<lan-ip>:5173/api/library`; expect 403 (SC-1).
 7. **Showcasing:** one question; options not selectable, Scoreboard always shows (PL-8, GS-3).
+
+## Smoke run record
+
+Run on `baseline-local` on 2026-12-07, scripted with Playwright 1.60 driving headless Chrome: a host page on `localhost`, two phone contexts on the LAN address (so the relay saw them as non-loopback), and a throwaway `TRIVIA_DATA_DIR`. All seven steps ran.
+
+- **Passed:** CSV-1 to CSV-4, QB-1, PL-1, PL-2, PL-6, PL-7, PL-8, PL-9, GS-1, GS-2, GS-3, GS-5, GS-6, GS-7, PH-1, PH-2, GM-4, GM-5, RM-3, RM-5, RM-7, RM-8, CH-1, CH-4, PQ-2, PQ-4, PA-4, PA-6 to PA-10, SC-1 to SC-3. PA-10 was checked on every WebSocket frame the phones received during the question phase.
+- **Corrected in this file after the run:** PL-6 (the "Hurry!" threshold) and SC-3 (no 413). The CSV rows also confirmed the spec: a blank `Points` is written back even on a row that fails validation, and a True or False row with the answer `Maybe` loads.
+- **Not exercised by the smoke run** (still checked against code only): GM-1, GM-2, GM-3, GM-6, PL-3, PL-4, PL-5, PL-10, PL-11, GS-4, PH-3, PH-4, QB-10, QB-14, CSV-5, PA-5, PQ-7, DP-1 to DP-4. Media and audio rows need a person listening.
 
 ## Left out on purpose
 

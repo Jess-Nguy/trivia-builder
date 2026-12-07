@@ -56,7 +56,7 @@ The only access control is the loopback check, `isLoopback(req.socket.remoteAddr
 - Every `/api/*` request from another address gets `403 { error: 'The API is only available on the host computer.' }`. Phones never call the API.
 - Only a loopback socket may send `{ t: 'host' }`. Anyone on the LAN may open `/ws/game` and join with the room code.
 - The room code is 4 letters from `ABCDEFGHJKLMNPQRSTUVWXYZ` (no I or O): 331,776 codes, no rate limit on guesses.
-- Request bodies are capped at 1 MB; WebSocket messages at 64 KB.
+- Request bodies are capped at 1 MB; over the cap the connection is reset rather than answered with 413. WebSocket messages are capped at 64 KB.
 - `resolveImportPath` rejects any file name that resolves outside `import/`.
 
 Non-obvious: the loopback check trusts the TCP peer address. Behind a reverse proxy on the same machine (nginx, Caddy, `cloudflared`), every request arrives from `127.0.0.1`, so the whole API, including writes and correct answers, would be open to the internet. Doc 02's rule "never reachable before the gate exists" is what covers this.
