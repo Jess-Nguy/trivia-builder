@@ -2,7 +2,7 @@
 
 From a localhost party app to a site at `trivia.je-ng.ca` for friends and family. Source: the six bullets in `notes.md`, decided with Jess on 2026-11-24.
 
-## The six plans
+## The plans
 
 | Doc | Feature | Build order | PLAN.md phase |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@ From a localhost party app to a site at `trivia.je-ng.ca` for friends and family
 | [04-question-visibility.md](04-question-visibility.md) | Private and public questions and playlists | 4 | 19 |
 | [05-stats-dashboard.md](05-stats-dashboard.md) | Play stats, dashboard, popularity board | 5 | 20 |
 | [06-online-rooms.md](06-online-rooms.md) | Many rooms, remote play | 6 | 21 |
+| [07-api-learning.md](07-api-learning.md) | API learning track: MCP, webhooks, SSE, MQTT, GraphQL, OData and more | Interleaved; see its *Order* table | n/a |
 
 Doc numbers follow `notes.md`. Build in the **Build order** column.
 
@@ -68,6 +69,8 @@ flowchart LR
 | 04 Visibility | ☐ | ☐ | ☐ | ☐ | | |
 | 05 Stats | ☐ | ☐ | ☐ | ☐ | | |
 | 06 Online rooms | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+
+Doc 07 has 14 small steps and keeps its own status table.
 
 ## Decisions made with Jess
 
