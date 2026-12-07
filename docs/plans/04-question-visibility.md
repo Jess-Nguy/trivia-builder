@@ -107,7 +107,8 @@ JSON mode has one owner (`'local'`), so visibility is stored but has no effect t
 
 ## Docs to update
 
-- `README.md`: *Question Builder* (scopes, publish toggle, copy, unavailable rows) and *Storage* (visibility fields).
+- `README.md`: *Adding your own questions* (scopes, publish toggle, copy, unavailable rows).
+- `docs/author-notes.md`: *Storage* (visibility fields).
 - `SCOPE.md`: new feature row for shared questions and playlists.
 - `PLAN.md`: tick Phase 19; mark Phase 13 steps 2-3 as superseded by this doc.
 

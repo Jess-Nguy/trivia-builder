@@ -48,7 +48,7 @@ flowchart LR
 - **Owner scoping on every query.** The server's database connection bypasses RLS, so a missing `owner_id` filter is a data leak. Each storage method has a two-account test.
 - **Never trust ids or names from the client** for who is acting: account from the session cookie, team and nickname from the join record (as the chat relay already does).
 - **Parameterized queries only** (`postgres` tagged templates).
-- **Update the root docs in the same PR** (`README.md`, `SCOPE.md`, `PLAN.md`, and `CLAUDE_PROMPTS.md` when a prompt is involved). Each doc lists which.
+- **Update the root docs in the same PR** (`README.md`, `docs/author-notes.md`, `SCOPE.md`, `PLAN.md`, and `CLAUDE_PROMPTS.md` when a prompt is involved). Each doc lists which. The README is for people installing and playing (interviewers, friends); storage, tests, security, deploying and design rules go in `docs/author-notes.md`.
 
 ## How to apply a plan in a Claude Code session
 
