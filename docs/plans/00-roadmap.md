@@ -57,7 +57,8 @@ flowchart LR
 2. One step = one branch and one PR, branch named `feat/<doc-topic>-step-<n>` (for example `feat/database-step-1`), off an up-to-date `main`.
 3. Before coding, check the doc's **Open questions**; ask Jess any that affect the step.
 4. If the code has moved on and the doc is wrong (a renamed function, a file split), follow the code, fix the doc in the same PR, and say so in the PR description.
-5. Finish with `npm test`, the step's **Verify** items, the docs listed in **Docs to update**, and tick the step in the status table below.
+5. Check the step against [the baseline](../baseline/expected-behaviour.md): any row the step changes on purpose goes in the PR description; any other changed row is a regression. Use the baseline's smoke run for areas without tests.
+6. Finish with `npm test`, the step's **Verify** items, the docs listed in **Docs to update**, and tick the step in the status table below.
 
 ## Status
 
