@@ -13,6 +13,8 @@ Trivia Builder runs on localhost only: JSON files for storage, one game room per
 
 Accounts come before deploying because today's only protection, the loopback check in `server/game.js`, means nothing on a hosted server.
 
+`07-api-learning.md` is a separate learning track: 14 small steps, each teaching one kind of API by adding something real to the app or its tools (MCP server, SOAP harvester source, Discord webhook, MQTT buzzers, public/partner API with signed webhooks, GraphQL, OData, SSE spectator board, gRPC, AMQP, hosted MCP with OAuth). Its *Order* table says which roadmap doc each step waits for; five steps have no prerequisites.
+
 ## Road not taken
 
 - **SQLite or Turso** instead of Supabase: SQLite needs a disk on the app host, and Supabase also gives us Auth.
@@ -21,12 +23,16 @@ Accounts come before deploying because today's only protection, the loopback che
 - **Render free tier:** sleeps after 15 minutes idle and drops open WebSockets, so a slow question could kick every phone.
 - **Moving the game engine to the server:** the host browser keeps owning game state; only the remote-mode timer moves server-side.
 - **An open list of rooms:** rooms are found by code, link or QR only.
+- **A separate repo for API practice:** most of the topics in `07` solve a real need here. gRPC and AMQP don't, so they live in their own `tools/*` workspaces, run locally and are never deployed.
+- **Serving SOAP or deploying RabbitMQ:** nobody would call a SOAP endpoint on this site, and a second service beside the single Fly machine isn't worth it. `07` consumes SOAP and keeps AMQP local.
 
 ## Known worst case to check
 
 - **Plans drifting from the code.** The docs name real functions and files as of `98c3dd1`. If a later PR renames one, the doc is wrong; the roadmap tells the implementing session to follow the code and fix the doc in the same PR.
 - **The first build step is the riskiest.** `01-database.md` step 1 makes every `library.js` export async. A missed `await` makes an endpoint return `{}` with a 200, so that step's tests must hit every endpoint.
 - **Prices and free-tier limits** were checked on 2026-11-24 and will change. `02-security-and-hosting.md` says to recheck before signing up.
+- **New hosted doors in `07`.** Steps 7, 9, 10, 11 and 14 add `/v1`, `/graphql`, `/odata`, a room event stream and `/mcp`. Each is read-only over public or own data (except hosted MCP writes, which are scoped by token), goes through the storage interface and `publicView`, and has a two-account test. The OData `$filter` parser is the riskiest piece: column allow-list, parameterized values, owner filter added outside the user's expression.
+- **The SOAP service's data is wrong in places.** CountryInfoService (checked working on 2026-12-07, plain `http` only) returns `371` as Andorra's dialling code; the real one is +376. Step 3 uses the currency field only and spot-checks 10 rows.
 
 ## Decisions to review
 
@@ -39,12 +45,18 @@ These were my calls, not ones we discussed. Each is listed in the roadmap:
 - Exactly one app machine, since rooms live in memory.
 - `source: 'public'` (phone-written) renamed to `source: 'phone'` so it can't be confused with the new public visibility.
 
+Decided with me for `07` (2026-12-07):
+- **Buzz-in** uses the usual rules: a wrong answer loses the question's points and locks that team out for that question, then buzzing reopens for the others.
+- **Partner API keys** (scope `webhooks:write`) are admin-issued only; any account can still make personal keys for its own data.
+- **Hosted MCP** becomes step 14, after the API keys in step 7, with OAuth 2.1 and the sign-in page behind the site gate. Whether Supabase Auth or the app's own `/oauth/*` acts as the authorization server is decided at the start of that step.
+
 Added after review: **exact duplicates** (same question, answer and attachment, trimmed and case-insensitive) are blocked in your own bank and among public questions, allowed between two accounts' private banks, and enforced by a `unique (owner_id, question_key)` index. The full case table is in `04-question-visibility.md` under *Decisions*. The current bank has 0 exact duplicates, so the migration won't trip on it.
 
 ## Manual testing
 
-1. Open `docs/plans/00-roadmap.md` on GitHub; the mermaid diagram renders and every link to `01`-`06` opens.
-2. The `PLAN.md` Phases 16-21 links and the new README line open the right docs.
+1. Open `docs/plans/00-roadmap.md` on GitHub; the mermaid diagram renders and every link to `01`-`07` opens.
+2. The `PLAN.md` Phases 16-21 links and the new README lines open the right docs.
+3. In `07-api-learning.md`, the links back to `01`-`06` open.
 
 ## Automated testing
 
@@ -52,9 +64,9 @@ N/A: docs only. Checked by script instead: every function and file the docs name
 
 ## Where this is documented
 
-- **The plans:** `docs/plans/`.
+- **The plans:** `docs/plans/`, with the API learning track in `docs/plans/07-api-learning.md`.
 - **Their place in the build history:** `PLAN.md` Phases 16-21, and the README links to the roadmap.
-- **The decisions behind them:** the roadmap's two decision tables and each doc's *Decisions* section.
+- **The decisions behind them:** the roadmap's two decision tables and each doc's *Decisions* section (`07`'s decisions with me are marked with the date).
 
 ## Interoperability and impact
 
