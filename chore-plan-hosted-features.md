@@ -13,6 +13,13 @@ Trivia Builder runs on localhost only: JSON files for storage, one game room per
 
 Accounts come before deploying because today's only protection, the loopback check in `server/game.js`, means nothing on a hosted server.
 
+`docs/baseline/` records the app as it is before any of this starts, at `98c3dd1` (tagged `baseline-local`), so each build step can tell an intended change from a regression and find the code to restore:
+
+- `specification.md`: architecture, run modes, the security boundary, data shapes, CSV rules, every API route and socket message, every `localStorage` key, limits, and which baseline facts each plan doc changes.
+- `expected-behaviour.md`: 84 numbered checks (GM-1, PA-4, ...), each naming the test that covers it or marked manual (43 are), plus a 15-minute manual smoke run.
+
+The roadmap's *How to apply a plan* has a new step 5: check the step against the baseline, list rows changed on purpose in the PR, and treat any other changed row as a regression. Compare code with `git diff baseline-local -- apps/`.
+
 `07-api-learning.md` is a separate learning track: 14 small steps, each teaching one kind of API by adding something real to the app or its tools (MCP server, SOAP harvester source, Discord webhook, MQTT buzzers, public/partner API with signed webhooks, GraphQL, OData, SSE spectator board, gRPC, AMQP, hosted MCP with OAuth). Its *Order* table says which roadmap doc each step waits for; five steps have no prerequisites.
 
 ## Road not taken
@@ -24,6 +31,7 @@ Accounts come before deploying because today's only protection, the loopback che
 - **Moving the game engine to the server:** the host browser keeps owning game state; only the remote-mode timer moves server-side.
 - **An open list of rooms:** rooms are found by code, link or QR only.
 - **A separate repo for API practice:** most of the topics in `07` solve a real need here. gRPC and AMQP don't, so they live in their own `tools/*` workspaces, run locally and are never deployed.
+- **The baseline as a README section:** the README tracks the current app and would drift away from the baseline. The baseline docs are frozen and pinned to a tag instead.
 - **Serving SOAP or deploying RabbitMQ:** nobody would call a SOAP endpoint on this site, and a second service beside the single Fly machine isn't worth it. `07` consumes SOAP and keeps AMQP local.
 
 ## Known worst case to check
@@ -32,6 +40,7 @@ Accounts come before deploying because today's only protection, the loopback che
 - **The first build step is the riskiest.** `01-database.md` step 1 makes every `library.js` export async. A missed `await` makes an endpoint return `{}` with a 200, so that step's tests must hit every endpoint.
 - **Prices and free-tier limits** were checked on 2026-11-24 and will change. `02-security-and-hosting.md` says to recheck before signing up.
 - **New hosted doors in `07`.** Steps 7, 9, 10, 11 and 14 add `/v1`, `/graphql`, `/odata`, a room event stream and `/mcp`. Each is read-only over public or own data (except hosted MCP writes, which are scoped by token), goes through the storage interface and `publicView`, and has a two-account test. The OData `$filter` parser is the riskiest piece: column allow-list, parameterized values, owner filter added outside the user's expression.
+- **Manual baseline rows were checked against the code, not by running the app.** The 41 rows with a named test are guarded by `npm test`; the 43 manual ones were read from the source. Run the smoke run once on `baseline-local` before the first build step, and fix any row that turns out wrong (the doc allows fixes that make it truer to the baseline).
 - **The SOAP service's data is wrong in places.** CountryInfoService (checked working on 2026-12-07, plain `http` only) returns `371` as Andorra's dialling code; the real one is +376. Step 3 uses the currency field only and spot-checks 10 rows.
 
 ## Decisions to review
@@ -57,14 +66,17 @@ Added after review: **exact duplicates** (same question, answer and attachment, 
 1. Open `docs/plans/00-roadmap.md` on GitHub; the mermaid diagram renders and every link to `01`-`07` opens.
 2. The `PLAN.md` Phases 16-21 links and the new README lines open the right docs.
 3. In `07-api-learning.md`, the links back to `01`-`06` open.
+4. In `docs/baseline/`, the code links open and the roadmap's step 5 link opens `expected-behaviour.md`.
+5. `git show baseline-local --stat` shows `98c3dd1` (Merge PR #24).
 
 ## Automated testing
 
-N/A: docs only. Checked by script instead: every function and file the docs name exists in `apps/` or `tools/` (or is marked new), and there are no em-dashes or US spellings.
+No code changed. `npm test` on this branch: 145 tests, 32 suites, all passing; the baseline records this count. Checked by script as well: every function and file the docs name exists in `apps/` or `tools/` (or is marked new), and there are no em-dashes or US spellings.
 
 ## Where this is documented
 
 - **The plans:** `docs/plans/`, with the API learning track in `docs/plans/07-api-learning.md`.
+- **The app before the plans:** `docs/baseline/`, frozen at the `baseline-local` tag. The README and author notes keep tracking the current app.
 - **Their place in the build history:** `PLAN.md` Phases 16-21, and the README links to the roadmap.
 - **The decisions behind them:** the roadmap's two decision tables and each doc's *Decisions* section (`07`'s decisions with me are marked with the date).
 
