@@ -76,7 +76,7 @@ Prices checked 2026-11-24; recheck before signing up.
 
 ### Step 4: backups
 
-- Supabase free projects have no downloadable backups. A weekly manual `npx supabase db dump --data-only -f backup-YYYY-MM-DD.sql` to an encrypted folder outside the repo, plus one before every migration. Write the restore command in `README.md` and test a restore into the local `supabase start` once.
+- Supabase free projects have no downloadable backups. A weekly manual `npx supabase db dump --data-only -f backup-YYYY-MM-DD.sql` to an encrypted folder outside the repo, plus one before every migration. Write the restore command in `docs/author-notes.md` and test a restore into the local `supabase start` once.
 
 ## Pre-deploy checklist
 
@@ -105,7 +105,7 @@ The checklist above, run against the live URL after the first deploy, then a rea
 
 ## Docs to update
 
-- `README.md`: new *Deploying* section (Fly, Cloudflare, secrets list, backup and restore), and the *Security* paragraph under *Phone play* rewritten for hosted mode.
+- `docs/author-notes.md`: new *Deploying* section (Fly, Cloudflare, secrets list, backup and restore), and the *Security* bullet under *Phone play internals* rewritten for hosted mode.
 - `SCOPE.md`: §5 row 4 (remote play) moves in scope with [06](06-online-rooms.md).
 - `PLAN.md`: tick Phase 17.
 

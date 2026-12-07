@@ -105,7 +105,8 @@ Done when: two accounts run games at the same time without seeing each other's r
 
 ## Docs to update
 
-- `README.md`: *Phone play* becomes *Playing with phones* with *In the room* and *Remote* subsections; *Security* paragraph.
+- `README.md`: *Playing with phones* gets *In the room* and *Remote* subsections.
+- `docs/author-notes.md`: the *Security* bullet under *Phone play internals*.
 - `SCOPE.md`: §5 row 4 "remote play over the internet is still out" moves in scope as a feature row.
 - `PLAN.md`: tick Phase 21.
 

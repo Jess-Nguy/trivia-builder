@@ -104,7 +104,8 @@ Including the password fingerprint in `tb_site` means changing the site password
 
 ## Docs to update
 
-- `README.md`: *Accounts and the site password* section (how to set and change the password, sign up, admin reset); the *Security* paragraph under *Phone play*.
+- `README.md`: *Accounts and the site password* section (how to set and change the password, sign up, admin reset).
+- `docs/author-notes.md`: the *Security* bullet under *Phone play internals*.
 - `SCOPE.md`: §5 row 4 "Multi-user / auth" moves in scope as a new feature row.
 - `PLAN.md`: tick Phase 18.
 

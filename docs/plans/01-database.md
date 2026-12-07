@@ -92,7 +92,8 @@ Each step is its own branch and PR.
 
 ## Docs to update
 
-- `README.md`: *Storage* section (two modes, env vars, `supabase start`), *Run it* (env setup), *Tests* (the Supabase skip and how to enable it).
+- `README.md`: *Run it* (env setup).
+- `docs/author-notes.md`: *Storage* (two modes, env vars, `supabase start`), *Tests* (the Supabase skip and how to enable it).
 - `PLAN.md`: tick Phase 16 when built.
 - `SCOPE.md`: §2 Tech Stack (Supabase Postgres) and §5 row 5 stays out of scope until [05](05-stats-dashboard.md).
 - `tools/harvester/README.md`: `--to-db`.
