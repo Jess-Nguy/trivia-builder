@@ -2,7 +2,7 @@
 
 A web app for hosting a trivia night on your TV. You write questions (or import them from a spreadsheet), split your friends into teams, and run the game from your laptop: the TV shows each question, then the answer, then the scores. Teams can answer out loud or on their phones.
 
-It runs on your own computer. There is no account, no sign-up, and nothing goes to the internet except YouTube clips and fonts.
+It runs on your own computer. There is no account and no sign-up. It only uses the internet to load fonts and any pictures or YouTube clips linked in your questions.
 
 ## What you need
 
@@ -96,7 +96,7 @@ If a row has a mistake, the app skips that row and lists it on the Game Mode scr
 | Problem | Fix |
 | --- | --- |
 | `npm: command not found` | Node.js isn't installed, or the terminal was open before you installed it. Install it and open a new terminal. |
-| `Port 5173 is in use` | The app is already running in another terminal. Use that one, or stop it with `Ctrl + C`. |
+| The terminal shows `localhost:5174` instead of `5173` | Port 5173 was busy, usually because the app is already running in another terminal. Open the address the terminal shows, or stop the other one with `Ctrl + C`. |
 | Phones can't open the page | Start with `npm run party`, not `npm run dev`, and check the phones are on the same Wi-Fi as the computer. Some guest and office networks block devices from reaching each other. |
 | YouTube questions or music don't play | An ad or tracker blocker may be blocking YouTube. Turn it off for `localhost`. |
 | Colours look wrong | Update the browser to the versions listed under [What you need](#what-you-need). |
