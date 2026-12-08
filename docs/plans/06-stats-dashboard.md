@@ -1,6 +1,6 @@
-# 05: Stats dashboard and popularity board
+# 06: Stats dashboard and popularity board
 
-Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Build order: **5th**.
+Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Build order: **6th**.
 
 ## Goal
 
@@ -12,14 +12,14 @@ Done when: after two games, the dashboard shows correct play counts and miss rat
 
 - **One row per question per game, recorded when the host leaves the Answer Reveal** (`afterAnswer()` in `apps/builder/client/src/store.js`). By then the host has finished flipping team verdicts (`setTeamCorrect`), so the counts match what the room agreed. Rejected: recording on reveal (`submitQuestion`), which would need an undo for `backToQuestion()` and would miss later verdict flips.
 - **Upsert on `(game_id, question_id)`.** If NEXT fires twice, or the host goes BACK and reveals again, the row is replaced, not duplicated.
-- **The host browser reports the result and the server trusts it.** The host already owns game state (the relay only forwards it). A host could inflate their own stats; among friends that's an accepted limit. [06](06-online-rooms.md)'s remote mode moves grading to the server, and its events become server-recorded.
+- **The host browser reports the result and the server trusts it.** The host already owns game state (the relay only forwards it). A host could inflate their own stats; among friends that's an accepted limit. [07](07-online-rooms.md)'s remote mode moves grading to the server, and its events become server-recorded.
 - **Popularity counts distinct host accounts and distinct games, not raw plays**, over the last 30 days. Otherwise one host replaying a playlist every night tops the board.
 - **Miss rate needs at least 10 graded answers before it's shown.** With 3 answers one wrong team reads as 33%. The dashboard shows "not enough plays yet" below that.
 - **No automatic difficulty scaling yet.** The numbers are collected and shown; using them to pick questions is a later feature (see *Left out*).
 
 ## Depends on / unlocks
 
-- **Depends on:** [01](01-database.md) (storage interface), [03](03-site-password-and-accounts.md) (host account), [04](04-question-visibility.md) (which questions are public).
+- **Depends on:** [02](02-database.md) (storage interface), [04](04-site-password-and-accounts.md) (host account), [05](05-question-visibility.md) (which questions are public).
 - **Unlocks:** a future difficulty setting in Game Mode.
 
 ## Data model
@@ -53,7 +53,7 @@ JSON mode stores the same rows in `data/play-events.json` through the JSON adapt
   - Phone play: teams with an entry in `teamAnswers`, and how many have `correct: true`.
   - Room-wide competition answer (no phones, gradable question): 1 and 0/1 from `isCorrect`.
   - Otherwise `graded: false`, 0 and 0.
-- `apps/builder/server/apiHandler.js` route and `recordPlay(hostId, event)` in a new `apps/builder/server/stats.js`. The server sets `host_id` from the session and `question_owner_id` from the question row; it refuses question ids not available to the host ([04](04-question-visibility.md)'s rule), and clamps `correct <= answers <= 8` (`MAX_TEAMS` in `game.js`).
+- `apps/builder/server/apiHandler.js` route and `recordPlay(hostId, event)` in a new `apps/builder/server/stats.js`. The server sets `host_id` from the session and `question_owner_id` from the question row; it refuses question ids not available to the host ([05](05-question-visibility.md)'s rule), and clamps `correct <= answers <= 8` (`MAX_TEAMS` in `game.js`).
 
 ### Step 2: owner dashboard
 
@@ -66,7 +66,7 @@ JSON mode stores the same rows in `data/play-events.json` through the JSON adapt
 ### Step 3: public popularity board
 
 - `GET /api/stats/popular?range=30d`: public, not deleted questions and playlists only, ranked by distinct host accounts, then distinct games. Each row shows title, owner display name, accounts, games, and miss rate when it clears the minimum.
-- Rows go through `publicView` from [04](04-question-visibility.md); the board never shows private questions, even as counts.
+- Rows go through `publicView` from [05](05-question-visibility.md); the board never shows private questions, even as counts.
 - A **Popular** tab on the Dashboard screen, with **Add to playlist…** on each question row.
 
 ### Step 4: difficulty signal (data only)
@@ -96,7 +96,7 @@ JSON mode stores the same rows in `data/play-events.json` through the JSON adapt
 
 - `README.md`: *Dashboard* section (what's counted, when, the 10-answer minimum).
 - `SCOPE.md`: §5 row 5 "Persistent scoreboard storage" stays out (scores aren't saved, only per-question stats); add a feature row for stats.
-- `PLAN.md`: tick Phase 20.
+- `PLAN.md`: tick Phase 21.
 
 ## Open questions
 

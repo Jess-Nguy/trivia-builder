@@ -1,6 +1,6 @@
-# 06: Online game rooms
+# 07: Online game rooms
 
-Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Build order: **6th (last)**.
+Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Build order: **7th (last)**.
 
 ## Goal
 
@@ -9,7 +9,7 @@ Two things on the hosted site:
 1. **Many rooms at once.** Several accounts host their own games at the same time. Today `GameHub` in `apps/builder/server/game.js` holds one room per server.
 2. **Remote mode.** Players in different houses, with no shared TV. Each player's phone or laptop shows the full question, options and media, and the countdown comes from the server so everyone gets the same time.
 
-Rooms are found by code, link or QR only; there is no list of open rooms. "Public" here means "over the internet", still behind the site password or a room ticket ([03](03-site-password-and-accounts.md)).
+Rooms are found by code, link or QR only; there is no list of open rooms. "Public" here means "over the internet", still behind the site password or a room ticket ([04](04-site-password-and-accounts.md)).
 
 Done when: two accounts run games at the same time without seeing each other's rooms; a remote game with players on mobile data shows pictures and YouTube on every phone, with countdowns within a second of each other and late answers refused.
 
@@ -23,7 +23,7 @@ Done when: two accounts run games at the same time without seeing each other's r
 
 ## Depends on / unlocks
 
-- **Depends on:** [03](03-site-password-and-accounts.md) (tickets, host accounts), [02](02-security-and-hosting.md) (deployed with the Origin check and rate limiter). Uses [04](04-question-visibility.md)'s public playlists and reports into [05](05-stats-dashboard.md) with `mode: 'remote'`.
+- **Depends on:** [04](04-site-password-and-accounts.md) (tickets, host accounts), [03](03-security-and-hosting.md) (deployed with the Origin check and rate limiter). Uses [05](05-question-visibility.md)'s public playlists and reports into [06](06-stats-dashboard.md) with `mode: 'remote'`.
 - **Unlocks:** nothing further in this roadmap.
 
 ## Steps
@@ -40,7 +40,7 @@ Done when: two accounts run games at the same time without seeing each other's r
 | Limit | Value | Why |
 | --- | --- | --- |
 | Open rooms per account | 2 | A host with two TVs; more is a bug or abuse |
-| Rooms on the server | 25 | One 256 MB machine ([02](02-security-and-hosting.md)) |
+| Rooms on the server | 25 | One 256 MB machine ([03](03-security-and-hosting.md)) |
 | Phones per room | 40 | Each phone gets every state update; 40 × a few KB per update stays small |
 | Room closes after | 30 minutes with no host and no phones connected, or 12 hours in total | Frees memory; matches the 12-hour cap on `tb_room` tickets |
 | Wrong room codes | 10 per minute per IP, then 429 | Stops guessing codes |
@@ -67,7 +67,7 @@ Done when: two accounts run games at the same time without seeing each other's r
 
 ### Step 5: media proxy
 
-- `GET /media/:code/:n`, allowed for a connection in that room (cookie check as in [03](03-site-password-and-accounts.md)). The room keeps `n → original URL` for the current question only.
+- `GET /media/:code/:n`, allowed for a connection in that room (cookie check as in [04](04-site-password-and-accounts.md)). The room keeps `n → original URL` for the current question only.
 - The server fetches the original and streams it back. Guards, because this makes the server fetch URLs that players typed:
   - `https:` only; resolve the hostname and refuse private, loopback and link-local addresses (`10/8`, `172.16/12`, `192.168/16`, `127/8`, `169.254/16`, `::1`, `fc00::/7`) so a question can't make the server fetch Fly's internal network (server-side request forgery). Check again after each redirect, max 3 redirects.
   - `Content-Type` must be `image/*`, `video/*` or `audio/*`; 10 MB cap; 10-second timeout.
@@ -83,8 +83,8 @@ Done when: two accounts run games at the same time without seeing each other's r
 - The server is now the only thing between a player and the answer: the per-phone state built in `Room.setState` must never include `answer`, `explanation` or other teams' picks before the reveal. A test asserts this per phase.
 - Each connection can act only in its own room; a message naming another room is ignored.
 - Room limits and the code-guess limit above.
-- The media proxy's SSRF guards (step 5) are the riskiest new code; review them with [02](02-security-and-hosting.md)'s checklist.
-- Known limits: YouTube titles can reveal answers in remote mode; a player with an account can look up public questions in the library during a game ([04](04-question-visibility.md)).
+- The media proxy's SSRF guards (step 5) are the riskiest new code; review them with [03](03-security-and-hosting.md)'s checklist.
+- Known limits: YouTube titles can reveal answers in remote mode; a player with an account can look up public questions in the library during a game ([05](05-question-visibility.md)).
 
 ## Tests
 
@@ -107,7 +107,7 @@ Done when: two accounts run games at the same time without seeing each other's r
 
 - `README.md`: *Phone play* becomes *Playing with phones* with *In the room* and *Remote* subsections; *Security* paragraph.
 - `SCOPE.md`: §5 row 4 "remote play over the internet is still out" moves in scope as a feature row.
-- `PLAN.md`: tick Phase 21.
+- `PLAN.md`: tick Phase 22.
 
 ## Open questions
 
@@ -119,4 +119,4 @@ Done when: two accounts run games at the same time without seeing each other's r
 - Video or voice between players. Players use whatever call they already use.
 - An open-rooms list, and rooms for strangers without the site password (decided against).
 - Server-authoritative game engine and anti-cheat for hosts (see Decisions).
-- Scaling past one machine ([02](02-security-and-hosting.md), *Left out*).
+- Scaling past one machine ([03](03-security-and-hosting.md), *Left out*).

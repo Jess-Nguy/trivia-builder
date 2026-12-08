@@ -1,6 +1,6 @@
-# 04: Private and public questions and playlists
+# 05: Private and public questions and playlists
 
-Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Build order: **4th**.
+Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Build order: **5th**.
 
 ## Goal
 
@@ -19,28 +19,28 @@ Done when: two accounts can share a question by publishing it, the second accoun
 
   | Case | What happens | Why |
   | --- | --- | --- |
-  | Saving one that matches a question in my own bank (Builder) | Blocked: "Already in your bank", with **Open it** ([01](01-database.md) step 1) | Two copies split stats and can both come up in one game |
+  | Saving one that matches a question in my own bank (Builder) | Blocked: "Already in your bank", with **Open it** ([02](02-database.md) step 1) | Two copies split stats and can both come up in one game |
   | Copying a public question I already have an exact match of (an unedited earlier copy, or my own) | No new copy; opens the one I have | A second identical copy has no use |
   | Publishing one that matches another account's public question | Blocked: "Sam already made this public. Add theirs to your playlists instead." | The public library would list it twice and split its popularity. Also catches copying a public question and republishing it unchanged |
   | Two accounts each have it private | Allowed | Nobody else sees either; checking would reveal that a private question exists |
   | CSV import or harvester `--to-db` | Reuses exact matches in my own bank only, never others' public ones | Imports build my bank; a reference could later turn "no longer available" |
   | Phone question matching a public question | Rejected by the existing fuzzy check, which runs against the host's bank plus public questions (step 4) | Consistent with today's phone rule |
 
-- **Admin can unpublish anything** (`profiles.is_admin` from [03](03-site-password-and-accounts.md)), for the day someone publishes something unkind.
+- **Admin can unpublish anything** (`profiles.is_admin` from [04](04-site-password-and-accounts.md)), for the day someone publishes something unkind.
 
 ## Depends on / unlocks
 
-- **Depends on:** [01](01-database.md) (`visibility`, `copied_from`, `source: 'phone'`), [03](03-site-password-and-accounts.md) (real owners, the host's account on a room).
-- **Unlocks:** [05](05-stats-dashboard.md)'s public popularity board; [06](06-online-rooms.md) games built from public playlists.
+- **Depends on:** [02](02-database.md) (`visibility`, `copied_from`, `source: 'phone'`), [04](04-site-password-and-accounts.md) (real owners, the host's account on a room).
+- **Unlocks:** [06](06-stats-dashboard.md)'s public popularity board; [07](07-online-rooms.md) games built from public playlists.
 - **Supersedes:** PLAN.md Phase 13 steps 2 and 3 (phone playlists, browsing the bank from a phone) were designed for one local bank. Re-plan them on top of this doc rather than building them as written.
 
 ## Data model
 
-Changes to [01](01-database.md)'s schema, as a new migration:
+Changes to [02](02-database.md)'s schema, as a new migration:
 
 - `questions.deleted_at timestamptz null`. Deleting a question that another account's playlist references sets this (a tombstone) instead of removing the row, so those playlists can show "no longer available". With no outside references it's deleted for real.
 - `questions.published_at timestamptz null`, set on each publish; the public library sorts by it.
-- Replace [01](01-database.md)'s `unique (owner_id, question_key)` with the same index `where deleted_at is null`, so a tombstone doesn't stop the owner writing that question again. Add an index on `(question_key) where visibility = 'public' and deleted_at is null` for the publish check.
+- Replace [02](02-database.md)'s `unique (owner_id, question_key)` with the same index `where deleted_at is null`, so a tombstone doesn't stop the owner writing that question again. Add an index on `(question_key) where visibility = 'public' and deleted_at is null` for the publish check.
 - `playlists.published_at` the same.
 - A question is **available to account A** when `deleted_at is null and (owner_id = A or visibility = 'public')`. This one rule lives in a single SQL fragment / helper in `apps/builder/server/storage/supabase.js` and its JSON twin, and every read uses it.
 
@@ -75,23 +75,23 @@ JSON mode has one owner (`'local'`), so visibility is stored but has no effect t
 
 ### Step 4: phone-written questions go to the host
 
-- `GameHub.submit` passes the room's `ownerId` (set in [03](03-site-password-and-accounts.md) step 3) to `submitQuestion`. The question is saved private, `source: 'phone'`, in the host's account.
+- `GameHub.submit` passes the room's `ownerId` (set in [04](04-site-password-and-accounts.md) step 3) to `submitQuestion`. The question is saved private, `source: 'phone'`, in the host's account.
 - `findDuplicate` checks only questions available to the host (their own plus public), never other accounts' private questions; a rejection based on someone else's private bank would reveal that it exists.
 - The Builder's **Unread** badge and **Mark all read** (from Phase 13) keep working per account.
 
 ## Security
 
-- Every query reading questions or playlists uses the availability rule; every write requires `owner_id = caller` (or admin for unpublish). The two-owner contract tests from [01](01-database.md) gain cases for each new method.
+- Every query reading questions or playlists uses the availability rule; every write requires `owner_id = caller` (or admin for unpublish). The two-owner contract tests from [02](02-database.md) gain cases for each new method.
 - 404 instead of 403 for others' private ids, so existence isn't revealed.
 - `publicView` is the single exit point; a test asserts the exact key set it returns, so adding a column to `questions` can't silently leak it.
-- Known limit: a player with an account could open the public library during a game and look up the answer to a public question. Acceptable among friends; [06](06-online-rooms.md) notes it for public rooms.
+- Known limit: a player with an account could open the public library during a game and look up the answer to a public question. Acceptable among friends; [07](07-online-rooms.md) notes it for public rooms.
 
 ## Tests
 
 - `apps/builder/test/storage-contract.js`: publish/unpublish, availability rule, refused add of another's private id (404), copy fields, tombstone versus hard delete, playlist publish with and without `publishQuestions`; duplicates: second copy returns the first, publish refused against another account's public match, an edit making a public question a duplicate refused, two private matches across accounts allowed, a tombstoned question doesn't block re-creating it.
 - `apps/builder/test/library.test.js`: `publicView` key set; `findDuplicate` ignores another owner's private questions.
 - `apps/builder/test/game.test.js`: a phone submission lands with the room owner's id and `visibility: 'private'`.
-- Run: `npm test` (Supabase cases need `SUPABASE_DB_URL`, see [01](01-database.md)).
+- Run: `npm test` (Supabase cases need `SUPABASE_DB_URL`, see [02](02-database.md)).
 
 ## Verify
 
@@ -109,7 +109,7 @@ JSON mode has one owner (`'local'`), so visibility is stored but has no effect t
 
 - `README.md`: *Question Builder* (scopes, publish toggle, copy, unavailable rows) and *Storage* (visibility fields).
 - `SCOPE.md`: new feature row for shared questions and playlists.
-- `PLAN.md`: tick Phase 19; mark Phase 13 steps 2-3 as superseded by this doc.
+- `PLAN.md`: tick Phase 20; mark Phase 13 steps 2-3 as superseded by this doc.
 
 ## Open questions
 
@@ -118,5 +118,5 @@ JSON mode has one owner (`'local'`), so visibility is stored but has no effect t
 
 ## Left out
 
-- Ratings, comments and reporting on public questions. The popularity board in [05](05-stats-dashboard.md) is the only ranking for now; admin unpublish covers abuse.
+- Ratings, comments and reporting on public questions. The popularity board in [06](06-stats-dashboard.md) is the only ranking for now; admin unpublish covers abuse.
 - Sharing with specific accounts only (a "friends" visibility). Two levels keep every query to one rule.

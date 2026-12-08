@@ -1,4 +1,4 @@
-# 07: API learning track
+# 08: API learning track
 
 Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Not a single feature: a set of small steps, each one teaching one kind of API by adding something real to Trivia Builder or its tools. Steps slot in between the roadmap docs; the **After** column says when each one can start.
 
@@ -11,10 +11,10 @@ Done when: every step in the status table is ticked, and each step left a short 
 ## Decisions
 
 - **One repo, not a separate playground.** Most topics fit a real need here (see the table below). The two that don't (gRPC, AMQP) live in their own `tools/*` workspaces, run locally, and are never deployed.
-- **Read-only for second API surfaces.** GraphQL and OData expose public library data and the caller's own stats, never writes. Every new door to owner-scoped data is a place to forget the `owner_id` filter ([01](01-database.md) *Security*), and writes would double that risk for no learning gain.
-- **Every resolver and handler goes through the storage interface and `publicView`** ([01](01-database.md), [04](04-question-visibility.md)), never raw SQL of its own. That keeps the availability rule in one place.
-- **MCP starts local (stdio), goes hosted in step 14.** A hosted MCP server needs OAuth 2.1 under the MCP authorization spec, a token flow that [03](03-site-password-and-accounts.md)'s cookie-only design doesn't have. Step 14 adds it once step 7's tokens, scopes and per-key rate limits exist to build on (decided with Jess, 2026-12-07).
-- **Partner keys are admin-only** (decided with Jess, 2026-12-07). Any account can create personal keys for its own data (`public:read`, `stats:read`); only an admin (`profiles.is_admin` from [03](03-site-password-and-accounts.md)) can issue a key with the partner scope `webhooks:write`.
+- **Read-only for second API surfaces.** GraphQL and OData expose public library data and the caller's own stats, never writes. Every new door to owner-scoped data is a place to forget the `owner_id` filter ([02](02-database.md) *Security*), and writes would double that risk for no learning gain.
+- **Every resolver and handler goes through the storage interface and `publicView`** ([02](02-database.md), [05](05-question-visibility.md)), never raw SQL of its own. That keeps the availability rule in one place.
+- **MCP starts local (stdio), goes hosted in step 14.** A hosted MCP server needs OAuth 2.1 under the MCP authorization spec, a token flow that [04](04-site-password-and-accounts.md)'s cookie-only design doesn't have. Step 14 adds it once step 7's tokens, scopes and per-key rate limits exist to build on (decided with Jess, 2026-12-07).
+- **Partner keys are admin-only** (decided with Jess, 2026-12-07). Any account can create personal keys for its own data (`public:read`, `stats:read`); only an admin (`profiles.is_admin` from [04](04-site-password-and-accounts.md)) can issue a key with the partner scope `webhooks:write`.
 - **Buzz-in uses the usual rules** (decided with Jess, 2026-12-07); see step 6.
 - **Consume SOAP, don't serve it.** Nobody would call a SOAP endpoint on this site. The useful skill is reading a WSDL and calling a legacy service, so step 3 adds a harvester source.
 - **MQTT and the buzzer feature are offline-mode only.** The broker runs on the home network next to `npm run party`. Exposing a broker to the internet is a new service to secure for a feature that only makes sense in one room.
@@ -37,29 +37,29 @@ Done when: every step in the status table is ticked, and each step left a short 
 | SSE | Step 11 | Spectator scoreboard |
 | gRPC | Step 12 | `tools/`, local only |
 | AMQP | Step 13 | `tools/`, local only |
-| WebSockets | [06](06-online-rooms.md) steps 1 and 4 | Already planned: room registry and the server-owned clock |
-| Library API design | [01](01-database.md) step 1 | Already planned: `getStorage()` adapter contract |
+| WebSockets | [07](07-online-rooms.md) steps 1 and 4 | Already planned: room registry and the server-owned clock |
+| Library API design | [02](02-database.md) step 1 | Already planned: `getStorage()` adapter contract |
 
 ## Order
 
 | Step | Topic | After | Hosted surface? |
 | --- | --- | --- | --- |
-| 1 | MCP server | [01](01-database.md) step 1 | No (stdio) |
+| 1 | MCP server | [02](02-database.md) step 1 | No (stdio) |
 | 2 | Browser device APIs | Any time | Client only |
 | 3 | SOAP harvester source | Any time | No |
-| 4 | Graceful shutdown | Any time; matters from [02](02-security-and-hosting.md) step 2 | No new route |
-| 5 | Discord webhook | [03](03-site-password-and-accounts.md) step 3 | Outbound only |
+| 4 | Graceful shutdown | Any time; matters from [03](03-security-and-hosting.md) step 2 | No new route |
+| 5 | Discord webhook | [04](04-site-password-and-accounts.md) step 3 | Outbound only |
 | 6 | Gamepad and MQTT buzzers | Any time (offline mode) | No |
-| 7 | Public and partner API | [04](04-question-visibility.md) | Yes: `/v1/*` |
-| 8 | Composite game setup | [05](05-stats-dashboard.md) | Yes, behind the session |
+| 7 | Public and partner API | [05](05-question-visibility.md) | Yes: `/v1/*` |
+| 8 | Composite game setup | [06](06-stats-dashboard.md) | Yes, behind the session |
 | 9 | GraphQL | Step 7 | Yes: `/graphql` |
-| 10 | OData | Step 7 and [05](05-stats-dashboard.md) | Yes: `/odata/*` |
-| 11 | SSE spectator board | [06](06-online-rooms.md) step 2 | Yes: `/rooms/:code/events` |
+| 10 | OData | Step 7 and [06](06-stats-dashboard.md) | Yes: `/odata/*` |
+| 11 | SSE spectator board | [07](07-online-rooms.md) step 2 | Yes: `/rooms/:code/events` |
 | 12 | gRPC | Any time | No (`tools/`) |
 | 13 | AMQP | Any time | No (`tools/`) |
 | 14 | Hosted MCP with OAuth | Steps 1 and 7 | Yes: `/mcp`, `/oauth/*` |
 
-Steps marked **Hosted surface: Yes** go through [02](02-security-and-hosting.md)'s pre-deploy checklist before deploying.
+Steps marked **Hosted surface: Yes** go through [03](03-security-and-hosting.md)'s pre-deploy checklist before deploying.
 
 ## Steps
 
@@ -70,7 +70,7 @@ Each step is its own branch and PR, named `feat/api-<topic>` (for example `feat/
 **Learn:** the MCP primitives (tools, resources, prompts), the stdio transport, JSON-RPC 2.0 requests versus notifications and error objects, and how a model chooses tools from their descriptions and input schemas.
 
 - New workspace `tools/mcp` with `@modelcontextprotocol/sdk` and `zod`. Entry `tools/mcp/src/server.js`, run with `npm run mcp`.
-- Calls the async storage interface from [01](01-database.md) step 1 with `ownerId = 'local'`, so the MCP server is a second caller of the new interface. In JSON mode it shares `data/` with a running `npm run dev`; `library.js` rereads the files on every call, so both see each other's writes, and a simultaneous write from both is last-writer-wins (acceptable for one person).
+- Calls the async storage interface from [02](02-database.md) step 1 with `ownerId = 'local'`, so the MCP server is a second caller of the new interface. In JSON mode it shares `data/` with a running `npm run dev`; `library.js` rereads the files on every call, so both see each other's writes, and a simultaneous write from both is last-writer-wins (acceptable for one person).
 - Tools, each a thin wrapper over a library function so validation stays in `library.js`:
 
   | Tool | Calls | Writes? |
@@ -78,7 +78,7 @@ Each step is its own branch and PR, named `feat/api-<topic>` (for example `feat/
   | `search_questions { text?, category?, type? }` | `getLibrary`, filtered | No |
   | `get_playlist { id }` | `getPlaylistGame` | No |
   | `check_duplicate { question, answer }` | `findDuplicate` | No |
-  | `create_question { ...fields }` | `createQuestion` (gets the exact-duplicate 409 from [01](01-database.md)) | Yes |
+  | `create_question { ...fields }` | `createQuestion` (gets the exact-duplicate 409 from [02](02-database.md)) | Yes |
   | `add_to_playlist { playlistId, questionIds }` | `addToPlaylist` | Yes |
   | `harvest { source, amount, category }` | the harvester with `--dry-run` | No |
 
@@ -121,7 +121,7 @@ Each step is its own branch and PR, named `feat/api-<topic>` (for example `feat/
 - Phone and host show "Server restarting, reconnecting…" and reconnect with backoff (1, 2, 4, 8 seconds, then every 10). The existing team-token rejoin keeps their team.
 - Offline mode gets the same behaviour on Ctrl-C.
 
-**Done when:** `fly deploy` mid-lobby (or Ctrl-C and restart locally) shows the restarting message on phones, and they rejoin their teams without rescanning.
+**Done when:** a deploy mid-lobby (or Ctrl-C and restart locally) shows the restarting message on phones, and they rejoin their teams without rescanning.
 
 ### Step 5: outgoing webhook to Discord
 
@@ -129,7 +129,7 @@ Each step is its own branch and PR, named `feat/api-<topic>` (for example `feat/
 
 - `profiles.discord_webhook_url text null`, set in a small account settings panel. Stored server-side only; a Discord webhook URL is a credential (anyone holding it can post to the channel).
 - Accept only URLs starting `https://discord.com/api/webhooks/` (or `discordapp.com`). That allow-list is the whole SSRF defence here, so the server can never be pointed at an internal address.
-- Final Scores calls `POST /api/webhooks/game-ended` with the standings; the server posts an embed to Discord. Opt-in per game with a **Post to Discord** button: [05](05-stats-dashboard.md) decided not to store scores or team names, so this never runs automatically and nothing is saved.
+- Final Scores calls `POST /api/webhooks/game-ended` with the standings; the server posts an embed to Discord. Opt-in per game with a **Post to Discord** button: [06](06-stats-dashboard.md) decided not to store scores or team names, so this never runs automatically and nothing is saved.
 - On `429`, wait `retry_after` from the response body and retry once; otherwise log and give up. A failed post never blocks the game.
 
 **Done when:** a finished game posts its standings to a test Discord channel, and a non-Discord URL is refused on save.
@@ -168,13 +168,13 @@ These are the defaults; a "no deduction" toggle in Game Mode is easy to add late
 
 - Table `api_keys(id, owner_id, name, prefix, key_hash, scopes text[], last_used_at, revoked_at)`. The key (`tb_<prefix>_<32 random bytes base64url>`) is shown once at creation and stored as SHA-256. A fast hash is right here: unlike passwords, the key has 256 bits of randomness, so it can't be brute-forced. Created and revoked from an **API keys** panel, only by a signed-in account, so the site gate still stands between strangers and keys.
 - Routes under `/v1/`, authenticated by `Authorization: Bearer <key>` instead of `tb_site`/`tb_session`. No CORS headers: the API is for servers and scripts, which keeps keys out of browser JavaScript.
-  - **Public** (scope `public:read`): `GET /v1/questions` and `GET /v1/playlists` over the public library through `publicView`; `GET /v1/popular` from [05](05-stats-dashboard.md).
+  - **Public** (scope `public:read`): `GET /v1/questions` and `GET /v1/playlists` over the public library through `publicView`; `GET /v1/popular` from [06](06-stats-dashboard.md).
   - **Owner** (scope `stats:read`): `GET /v1/me/stats`.
-  - **Partner** (scope `webhooks:write`): a key handed to one friend's app, for example a Discord bot, that may subscribe to events. Issued only by an admin, from an admin section of the panel (`POST /admin/api-keys`, next to [03](03-site-password-and-accounts.md) step 4's account routes); the key belongs to the friend's account so its events are scoped to that account. A non-admin requesting `webhooks:write` gets 403.
+  - **Partner** (scope `webhooks:write`): a key handed to one friend's app, for example a Discord bot, that may subscribe to events. Issued only by an admin, from an admin section of the panel (`POST /admin/api-keys`, next to [04](04-site-password-and-accounts.md) step 4's account routes); the key belongs to the friend's account so its events are scoped to that account. A non-admin requesting `webhooks:write` gets 403.
 - `docs/api/openapi.yaml` (OpenAPI 3.1) describes every `/v1` route. A test loads it and checks each documented route's response against its schema, so the docs can't drift.
-- Rate limit per key: 60 requests/minute, using [02](02-security-and-hosting.md)'s `rateLimit()` keyed by key id.
+- Rate limit per key: 60 requests/minute, using [03](03-security-and-hosting.md)'s `rateLimit()` keyed by key id.
 - **Signed webhooks:** `webhook_subscriptions(id, owner_id, url, secret, events text[])`. Events: `question.published` (another account published a question) and `game.ended` (own games). Signed per the Standard Webhooks spec: `webhook-id`, `webhook-timestamp`, and `webhook-signature: v1,<base64 HMAC-SHA256 of id.timestamp.body>`. Receivers reject timestamps older than 5 minutes (replay protection). Retries at 1 minute, 10 minutes and 1 hour, held in memory; lost on a restart, which is accepted on one machine.
-- Subscription URLs are arbitrary, so delivery reuses [06](06-online-rooms.md) step 5's SSRF guard (https only, private and loopback addresses refused after DNS and after redirects). If 06 isn't built yet, build the guard here as `apps/builder/server/safeFetch.js` and 06 reuses it.
+- Subscription URLs are arbitrary, so delivery reuses [07](07-online-rooms.md) step 5's SSRF guard (https only, private and loopback addresses refused after DNS and after redirects). If 07 isn't built yet, build the guard here as `apps/builder/server/safeFetch.js` and 07 reuses it.
 - `tools/webhook-receiver`: a 40-line local server that verifies signatures, for testing the sender and as the receiving-side exercise.
 
 **Done when:** `curl -H "Authorization: Bearer tb_..." https://trivia.je-ng.ca/v1/popular` returns data; a revoked key gets 401; the receiver verifies a `question.published` event and rejects one with a changed body.
@@ -183,7 +183,7 @@ These are the defaults; a "no deduction" toggle in Game Mode is easy to add late
 
 **Learn:** composite endpoints (one call that gathers what a screen needs) versus chatty APIs, and when a composite should stay internal.
 
-- `GET /api/game-setup?playlist=<id>` returns, in one response, the available questions, the `unavailable` count ([04](04-question-visibility.md)), each question's `difficulty` ([05](05-stats-dashboard.md) step 4), and the played-history keys for that playlist ([01](01-database.md)). Game Mode makes one request instead of three.
+- `GET /api/game-setup?playlist=<id>` returns, in one response, the available questions, the `unavailable` count ([05](05-question-visibility.md)), each question's `difficulty` ([06](06-stats-dashboard.md) step 4), and the played-history keys for that playlist ([02](02-database.md)). Game Mode makes one request instead of three.
 - Built from the same library and stats functions the separate routes use, run with `Promise.all`; no new queries.
 - Internal only (session auth, not `/v1`): its shape follows Game Mode's needs and will change with it.
 
@@ -195,7 +195,7 @@ These are the defaults; a "no deduction" toggle in Game Mode is easy to add late
 
 - `/graphql` with `graphql-yoga`, authenticated like `/v1` (scope `public:read`) or by session cookie from the Builder.
 - Types: `PublicQuestion`, `PublicPlaylist { questions }`, `Owner { displayName, publicPlaylists }`, `Popularity`. Query root: `publicQuestions(search, category, first, after)`, `publicPlaylist(id)`, `popular(range)`. No mutations.
-- Every resolver calls the storage interface and returns `publicView` output. Supabase's built-in `pg_graphql` is not used: with RLS on and no policies, it returns nothing, by design ([01](01-database.md)).
+- Every resolver calls the storage interface and returns `publicView` output. Supabase's built-in `pg_graphql` is not used: with RLS on and no policies, it returns nothing, by design ([02](02-database.md)).
 - `DataLoader` batches `playlist.questions` and `question.owner` so a list of 50 playlists is a handful of queries, not 50 or more.
 - Depth limit 5 and a 100-node page cap, so `owner → publicPlaylists → questions → owner → ...` can't fan out. GraphiQL on in development, off in hosted mode.
 
@@ -205,7 +205,7 @@ These are the defaults; a "no deduction" toggle in Game Mode is easy to add late
 
 **Learn:** OData v4's `$metadata` (CSDL), system query options, and turning a user-written filter language into safe parameterized SQL.
 
-- `/odata/v4/` with a service document, `$metadata`, and two read-only entity sets over the caller's own stats ([05](05-stats-dashboard.md)): `QuestionStats` (one row per own question: plays, answers, correct, miss rate, last played) and `PlayEvents`.
+- `/odata/v4/` with a service document, `$metadata`, and two read-only entity sets over the caller's own stats ([06](06-stats-dashboard.md)): `QuestionStats` (one row per own question: plays, answers, correct, miss rate, last played) and `PlayEvents`.
 - Supported: `$select`, `$filter` (`eq ne gt ge lt le and or not`, `contains`, `startswith`), `$orderby`, `$top`, `$skip`, `$count`. Anything else returns `501` with an OData error body.
 - `$filter` is parsed into an AST by a small hand-written parser. Column names are checked against a fixed allow-list from the entity's `$metadata`; values become `postgres` tagged-template parameters; the owner filter is added by the server outside the user's expression, so `or` can't widen it. The JSON adapter evaluates the same AST in memory, so one parser serves both storage modes.
 - Auth: Excel's OData connector can't do the cookie flow. Accept HTTP Basic with any username and an API key (scope `stats:read`) as the password, which Excel supports. Confirm Excel's credential options when building; if it also supports a header key, prefer that.
@@ -218,10 +218,10 @@ These are the defaults; a "no deduction" toggle in Game Mode is easy to add late
 **Learn:** Server-Sent Events, `EventSource` reconnect with `Last-Event-ID`, and proxy timeouts on long-lived HTTP responses.
 
 - `GET /rooms/:code/events` (`text/event-stream`) sends `phase` and `scores` events: the scoreboard and which screen the game is on. Never the question's answer, never team answers before the reveal; it uses the same stripped state a phone gets.
-- A **Spectator link** in `JoinPanel.vue` for remote games ([06](06-online-rooms.md)): a read-only screen for someone watching on a second monitor or a stream. Authorized by the room's `tb_room` ticket ([03](03-site-password-and-accounts.md)), which `EventSource` sends because it's same-origin.
+- A **Spectator link** in `JoinPanel.vue` for remote games ([07](07-online-rooms.md)): a read-only screen for someone watching on a second monitor or a stream. Authorized by the room's `tb_room` ticket ([04](04-site-password-and-accounts.md)), which `EventSource` sends because it's same-origin.
 - A `: ping` comment line every 30 seconds, well under Cloudflare's 100-second proxy timeout, so a quiet stretch doesn't drop the stream.
 - Event ids are a per-room counter; on reconnect the server reads `Last-Event-ID` and sends the current state once, rather than a backlog.
-- Counts toward [06](06-online-rooms.md) step 2's 40-connections-per-room limit.
+- Counts toward [07](07-online-rooms.md) step 2's 40-connections-per-room limit.
 - Why SSE and not another WebSocket: the spectator only listens, and SSE gives reconnects and plain-HTTP auth for free. Phones still need the WebSocket because they send answers.
 
 **Done when:** the spectator screen follows a full game, recovers after Wi-Fi is turned off and on, and never shows an answer before the TV does.
@@ -254,17 +254,17 @@ These are the defaults; a "no deduction" toggle in Game Mode is easy to add late
 - `/mcp` on the hosted app serves step 1's tools (`tools/mcp/src/tools.js`) over Streamable HTTP, with `ownerId` taken from the access token, never from tool arguments.
 - **Authorization server:** first check whether Supabase Auth's OAuth 2.1 server support is generally available and works with MCP clients; if it is, use it, since accounts already live there. Otherwise the app acts as its own small authorization server under `/oauth/*` (authorize, token, and client registration), reusing step 7's key storage pattern for tokens: random, stored hashed, scoped, revocable. Decide this at the start of the step and record the choice here.
 - `/.well-known/oauth-protected-resource` points clients at the authorization server, and a `401` from `/mcp` carries a `WWW-Authenticate` header naming it, which is how a client like Claude finds the sign-in page.
-- **The authorize page sits behind the site gate.** The user signs in through `tb_site` and `tb_session` in the browser as usual, then sees a consent screen ("Claude wants to read and write your questions"). Strangers still never get past [03](03-site-password-and-accounts.md)'s gate.
+- **The authorize page sits behind the site gate.** The user signs in through `tb_site` and `tb_session` in the browser as usual, then sees a consent screen ("Claude wants to read and write your questions"). Strangers still never get past [04](04-site-password-and-accounts.md)'s gate.
 - Scopes: `mcp:read` (search, get playlist, check duplicates) and `mcp:write` (create, add to playlist). The `harvest` tool stays local-only: it makes the server fetch third-party APIs on demand.
-- Access tokens last 1 hour, refresh tokens 30 days and rotate on use. Revoking from the **API keys** panel kills both. Bumping `profiles.session_version` ([03](03-site-password-and-accounts.md)) also revokes them.
+- Access tokens last 1 hour, refresh tokens 30 days and rotate on use. Revoking from the **API keys** panel kills both. Bumping `profiles.session_version` ([04](04-site-password-and-accounts.md)) also revokes them.
 - Validate the `Origin` header on `/mcp` requests (the MCP spec requires it, against DNS rebinding) and rate-limit per token with `rateLimit()`.
-- `/mcp` and `/oauth/*` get no exemption from [02](02-security-and-hosting.md)'s origin-secret check: they go through Cloudflare like every other route.
+- `/mcp` and `/oauth/*` get no exemption from [03](03-security-and-hosting.md)'s origin-secret check: they go through Cloudflare like every other route.
 
 **Done when:** adding `https://trivia.je-ng.ca/mcp` as a connector in Claude opens the gate, then sign-in, then consent; Claude can then search your questions; a second account's connector sees only its own bank; revoking the token makes the next call fail with 401.
 
 ## Security
 
-- Steps 7, 9, 10, 11 and 14 add hosted routes. Each one gets a two-account test (account B's key or session never sees account A's private questions or stats) and goes through [02](02-security-and-hosting.md)'s checklist.
+- Steps 7, 9, 10, 11 and 14 add hosted routes. Each one gets a two-account test (account B's key or session never sees account A's private questions or stats) and goes through [03](03-security-and-hosting.md)'s checklist.
 - API keys: stored hashed, shown once, revocable, scoped, rate-limited per key. Never accepted from a query string, so they don't land in Cloudflare or Fly logs.
 - Outbound requests to user-supplied URLs (step 5 Discord allow-list, step 7 webhook delivery) go through an allow-list or the SSRF guard. Never a plain `fetch(userUrl)`.
 - OData `$filter` and GraphQL arguments never reach SQL as text: allow-listed columns, parameterized values, owner filter added outside the user's expression.
@@ -290,7 +290,7 @@ These are the defaults; a "no deduction" toggle in Game Mode is easy to add late
 
 ## How to use this doc
 
-- Start a session with: "Read `docs/plans/00-roadmap.md` and `docs/plans/07-api-learning.md`, then build step N."
+- Start a session with: "Read `docs/plans/00-roadmap.md` and `docs/plans/08-api-learning.md`, then build step N."
 - Write the code yourself where the point is learning it (the OData parser, the webhook signature, the SSE handler); ask Claude to review rather than write.
 - After each step, write a short learning note on the topic (the `new-skill-doc` skill's format): what it is, when to choose it over the alternatives, and the gotcha you hit.
 
@@ -329,6 +329,6 @@ These are the defaults; a "no deduction" toggle in Game Mode is easy to add late
 
 - Kafka: overlaps AMQP for this project's scale, and needs more infra than one laptop comfortably runs.
 - tRPC: TypeScript-first, and this repo is JavaScript; the JSON-RPC lessons come from MCP.
-- WebRTC: [06](06-online-rooms.md) leaves out player video and voice.
+- WebRTC: [07](07-online-rooms.md) leaves out player video and voice.
 - A SOAP server: nobody would call it (see *Decisions*).
 - Native OS APIs beyond Node (macOS notifications, menu bar apps): no part of the game needs them.

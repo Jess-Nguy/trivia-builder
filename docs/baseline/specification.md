@@ -59,7 +59,7 @@ The only access control is the loopback check, `isLoopback(req.socket.remoteAddr
 - Request bodies are capped at 1 MB; over the cap the connection is reset rather than answered with 413. WebSocket messages are capped at 64 KB.
 - `resolveImportPath` rejects any file name that resolves outside `import/`.
 
-Non-obvious: the loopback check trusts the TCP peer address. Behind a reverse proxy on the same machine (nginx, Caddy, `cloudflared`), every request arrives from `127.0.0.1`, so the whole API, including writes and correct answers, would be open to the internet. Doc 02's rule "never reachable before the gate exists" is what covers this.
+Non-obvious: the loopback check trusts the TCP peer address. Behind a reverse proxy on the same machine (nginx, Caddy, `cloudflared`), every request arrives from `127.0.0.1`, so the whole API, including writes and correct answers, would be open to the internet. The roadmap's rule "never reachable without the Cloudflare Access lock or the site gate" (docs 03 and 04) is what covers this.
 
 ## Data model
 
@@ -226,10 +226,10 @@ So a reviewer knows which baseline facts are expected to move and which must hol
 
 | Baseline fact | Changed by | Offline mode after the change |
 | --- | --- | --- |
-| Synchronous `library.js` on two JSON files | 01 step 1 (async storage interface) | Same JSON files, same results |
-| `source: 'public'` on phone questions | 01 step 1 (renamed `source: 'phone'`) | The JSON adapter maps old `'public'` values on read, so `data/questions.json` needs no edit |
-| The builder can save an exact duplicate; only CSV import (reuses) and phones (fuzzy check) stop them | 01 (`unique (owner_id, question_key)`) | Check doc 01 for the builder's new behaviour |
-| Played history in host `localStorage` | 01 (`played_history` table, hosted mode) | `localStorage`, as today |
-| Loopback check is the only gate | 03 site password and accounts | Loopback check unchanged |
-| No rate limits beyond chat and the 20-question cap | 02 `rateLimit()` for sign-in, sign-up and socket connections | Not stated; check doc 02 |
-| One room per process, 4-letter code | 06 online rooms (room registry) | One room hosted by loopback; `game.test.js` must pass unchanged |
+| Synchronous `library.js` on two JSON files | 02 step 1 (async storage interface) | Same JSON files, same results |
+| `source: 'public'` on phone questions | 02 step 1 (renamed `source: 'phone'`) | The JSON adapter maps old `'public'` values on read, so `data/questions.json` needs no edit |
+| The builder can save an exact duplicate; only CSV import (reuses) and phones (fuzzy check) stop them | 02 (`unique (owner_id, question_key)`) | Check doc 02 for the builder's new behaviour |
+| Played history in host `localStorage` | 02 (`played_history` table, hosted mode) | `localStorage`, as today |
+| Loopback check is the only gate | 04 site password and accounts | Loopback check unchanged |
+| No rate limits beyond chat and the 20-question cap | 03 `rateLimit()` for sign-in, sign-up and socket connections | Not stated; check doc 03 |
+| One room per process, 4-letter code | 07 online rooms (room registry) | One room hosted by loopback; `game.test.js` must pass unchanged |

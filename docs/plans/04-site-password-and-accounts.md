@@ -1,12 +1,12 @@
-# 03: Site password and accounts
+# 04: Site password and accounts
 
-Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Build order: **2nd**. Read the threat model in [02](02-security-and-hosting.md) first.
+Part of the [hosted Trivia Builder roadmap](00-roadmap.md). Build order: **4th**. Built on the deployed site behind [03](03-security-and-hosting.md)'s Access lock; step 5 removes the lock and opens the site.
 
 ## Goal
 
 Friends and family only. Every visitor to `trivia.je-ng.ca` enters the site password, except a guest who scans a room's QR code, whose link carries a ticket that works for that room only. Past the gate, anyone can create an account (email + password) and sign in to build questions and host games.
 
-Done when: a browser with no cookies sees only the password page; the right password leads to sign-in; a QR link opens `/play` for its room and nothing else; a signed-in account hosts a room; offline JSON mode behaves exactly as today.
+Done when: the Access lock is gone, every item in [03](03-security-and-hosting.md)'s *Pre-deploy checklist* is ticked against the live site, a browser with no cookies sees only the password page; the right password leads to sign-in; a QR link opens `/play` for its room and nothing else; a signed-in account hosts a room; offline JSON mode behaves exactly as today.
 
 ## Decisions
 
@@ -18,12 +18,12 @@ Done when: a browser with no cookies sees only the password page; the right pass
 
 ## Depends on / unlocks
 
-- **Depends on:** [01](01-database.md) (the `profiles` table and `ownerId` on every library call).
-- **Unlocks:** [02](02-security-and-hosting.md)'s deploy (never deploy without the gate), [04](04-question-visibility.md) (real owners), [06](06-online-rooms.md) (one room per host account).
+- **Depends on:** [02](02-database.md) (the `profiles` table and `ownerId` on every library call), [03](03-security-and-hosting.md) (the `rateLimit()` helper, the origin check and the deployed host behind the Access lock).
+- **Unlocks:** the public launch (step 5), [05](05-question-visibility.md) (real owners), [07](07-online-rooms.md) (one room per host account).
 
 ## Data model
 
-- `profiles` (from [01](01-database.md)) gains `session_version int default 0`. Bumping it signs that account out everywhere.
+- `profiles` (from [02](02-database.md)) gains `session_version int default 0`. Bumping it signs that account out everywhere.
 - No other tables. Sessions are stateless signed cookies.
 
 ## How the cookies work
@@ -46,7 +46,7 @@ Including the password fingerprint in `tb_site` means changing the site password
 - `apps/builder/server/gate.js`: middleware mounted in `apps/builder/server/index.js` and `apps/builder/client/vite.config.js` ahead of `apiMiddleware`, hosted mode only.
   - Allowed with no cookie: `GET /gate`, `POST /gate`, `GET /healthz`, and `GET /play?t=<ticket>` (step 2).
   - `GET /gate` serves a small server-rendered HTML form (no Vue bundle, so nothing of the app loads before the password).
-  - `POST /gate` checks the password, rate-limited 5/minute per IP with the helper from [02](02-security-and-hosting.md), sets `tb_site`, redirects to `/`.
+  - `POST /gate` checks the password, rate-limited 5/minute per IP with the helper from [03](03-security-and-hosting.md), sets `tb_site`, redirects to `/`.
   - Everything else without a valid cookie: `/api/*` gets 401 JSON, pages redirect to `/gate`, socket upgrades are refused.
 - Optional hardening: Cloudflare Turnstile on the gate form. Free, invisible for most visitors, and stops scripted guessing before the rate limit is even reached.
 
@@ -67,9 +67,9 @@ Including the password fingerprint in `tb_site` means changing the site password
   - `POST /auth/signout`: clears `tb_session`.
   - `GET /auth/me`: `{ id, displayName, isAdmin }` or 401.
 - `apiMiddleware` in `apps/builder/server/apiHandler.js`: in hosted mode, replace the `isLoopback` 403 with "valid `tb_session` or 401", and pass `req.account.id` as `ownerId` to every library call. JSON mode keeps the loopback check and `ownerId = 'local'`.
-- `GameHub.attachHost`: in hosted mode the host must have an `accountId`; the room remembers its `ownerId` so phone-written questions land in the host's account ([04](04-question-visibility.md)).
+- `GameHub.attachHost`: in hosted mode the host must have an `accountId`; the room remembers its `ownerId` so phone-written questions land in the host's account ([05](05-question-visibility.md)).
 - Client: a sign-in / sign-up screen in `App.vue` shown when `/auth/me` returns 401; `apps/builder/client/src/api.js` sends the user there on any 401. The toolbar (`Toolbar.vue`) shows the display name and **Sign out**.
-- Rerun the [01](01-database.md) migration with `--owner <Jess's profile id>`, then mark Jess admin: `update profiles set is_admin = true where id = '<id>';` in the Supabase SQL editor.
+- Rerun the [02](02-database.md) migration with `--owner <Jess's profile id>`, then mark Jess admin: `update profiles set is_admin = true where id = '<id>';` in the Supabase SQL editor.
 
 ### Step 4: admin basics
 
@@ -77,6 +77,12 @@ Including the password fingerprint in `tb_site` means changing the site password
 - `POST /admin/accounts/:id/reset-password`: sets a temporary password through `auth.admin.updateUserById` and bumps `session_version`; Jess passes the temporary password to the friend directly.
 - `POST /admin/accounts/:id/disable`: bans the Supabase user and bumps `session_version`.
 - A small **Accounts** tab in the Builder for admins.
+
+### Step 5: launch
+
+- Set any secret not set yet (`fly secrets set`), run the **Deploy** workflow, then tick every item in [03](03-security-and-hosting.md)'s *Pre-deploy checklist* against `https://trivia.je-ng.ca` while still behind the lock (sign in through Access first).
+- Delete the Access application in Cloudflare Zero Trust.
+- From a private window on a phone over mobile data (not home Wi-Fi): the site shows `/gate`, not the Access login; a room's QR code from another device lands on `/play`.
 
 ## Security
 
@@ -106,7 +112,7 @@ Including the password fingerprint in `tb_site` means changing the site password
 
 - `README.md`: *Accounts and the site password* section (how to set and change the password, sign up, admin reset); the *Security* paragraph under *Phone play*.
 - `SCOPE.md`: §5 row 4 "Multi-user / auth" moves in scope as a new feature row.
-- `PLAN.md`: tick Phase 18.
+- `PLAN.md`: tick Phase 19.
 
 ## Open questions
 
