@@ -274,6 +274,20 @@ Players talk on their phones during a game: within their team, or with the whole
 
 ---
 
+## Phases 16-22: hosted Trivia Builder (planned, not built)
+
+Taking the app online at `trivia.je-ng.ca` for friends and family. Each phase has its own plan in `docs/plans/`, numbered in build order; [00-roadmap.md](docs/plans/00-roadmap.md) says why that order and how they connect.
+
+- **Phase 16: CI.** GitHub Actions runs the tests and build on every PR; `main` requires them. [01-ci.md](docs/plans/01-ci.md)
+- **Phase 17: Database.** Supabase Postgres behind an async storage interface, JSON kept for offline. [02-database.md](docs/plans/02-database.md)
+- **Phase 18: Security and hosting.** Threat model, Fly.io behind Cloudflare, manual deploy workflow, deployed behind a Cloudflare Access lock. [03-security-and-hosting.md](docs/plans/03-security-and-hosting.md)
+- **Phase 19: Site password and accounts.** Gate for everyone, QR room tickets, Supabase Auth, then the public launch. [04-site-password-and-accounts.md](docs/plans/04-site-password-and-accounts.md)
+- **Phase 20: Private and public questions.** Publish, reference, copy, "no longer available". Supersedes Phase 13 steps 2-3. [05-question-visibility.md](docs/plans/05-question-visibility.md)
+- **Phase 21: Stats dashboard.** Play events, owner dashboard, public popularity board. [06-stats-dashboard.md](docs/plans/06-stats-dashboard.md)
+- **Phase 22: Online rooms.** Many rooms at once, remote play with server-timed questions. [07-online-rooms.md](docs/plans/07-online-rooms.md)
+
+---
+
 ## Suggested commit checkpoints
 
 One commit per phase (`feat: phase N — <name>`), so the history reads as real incremental progress, not a one-shot dump.
